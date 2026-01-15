@@ -21,7 +21,7 @@ Free, open-source Laravel deployments. No proprietary platforms required.
 provider: hetzner
 
 server:
-  type: cx21
+  type: cx22
   location: nbg1
 
 domain: myapp.com

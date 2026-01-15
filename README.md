@@ -19,7 +19,7 @@ Free, open-source deployment tool for Laravel applications. Deploy to any VPS wi
 provider: hetzner
 
 server:
-  type: cx21          # Hetzner server type (2 vCPU, 4GB RAM)
+  type: cx22          # Hetzner server type (2 vCPU, 4GB RAM)
   location: nbg1      # Datacenter: nbg1, fsn1, hel1, ash, hil
 
 domain: myapp.com     # Your domain (configure DNS after provisioning)
@@ -204,7 +204,7 @@ provider: hetzner              # Cloud provider (currently only hetzner)
 
 server:
   name: my-app                 # Server name (default: derived from domain)
-  type: cx21                   # Server type (cx11, cx21, cx31, cx41, cx51)
+  type: cx22                   # Server type (cx22, cx32, cx42, cx52)
   location: nbg1               # Datacenter location
   image: ubuntu-24.04          # OS image (default: ubuntu-24.04)
 

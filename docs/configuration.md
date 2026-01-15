@@ -8,7 +8,7 @@ All options for `deploybox.yml`.
 provider: hetzner
 
 server:
-  type: cx21
+  type: cx22
   location: nbg1
 
 stack:
@@ -35,7 +35,7 @@ provider: hetzner  # Required. Only 'hetzner' supported currently.
 
 ```yaml
 server:
-  type: cx21       # Hetzner server type
+  type: cx22       # Hetzner server type
   location: nbg1   # Hetzner datacenter
 ```
 

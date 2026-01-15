@@ -36,7 +36,7 @@ Add this file to your project root:
 provider: hetzner
 
 server:
-  type: cx21          # 2 vCPU, 4GB RAM (~€5/month)
+  type: cx22          # 2 vCPU, 4GB RAM (~€4/month)
   location: nbg1      # Nuremberg, Germany
 
 stack:

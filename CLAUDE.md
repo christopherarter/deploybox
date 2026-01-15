@@ -69,7 +69,7 @@ Users create `deploybox.yml` in their project root:
 provider: hetzner
 
 server:
-  type: cx21          # Hetzner server type
+  type: cx22          # Hetzner server type
   location: nbg1      # Datacenter location
 
 stack:

@@ -379,7 +379,7 @@ describe('createConfigParser', () => {
         `
 provider: hetzner
 server:
-  type: cx21
+  type: cx22
   location: nbg1
 stack:
   php: "8.5"
@@ -446,7 +446,7 @@ domain: myapp.com
         `
 provider: hetzner
 server:
-  type: cx21
+  type: cx22
     location: nbg1  # Invalid indentation
 `
       )
@@ -462,7 +462,7 @@ server:
     })
 
     it('should return error for invalid YAML with tabs', async () => {
-      await writeConfig('deploybox.yml', 'provider: hetzner\n\tserver:\n\t\ttype: cx21')
+      await writeConfig('deploybox.yml', 'provider: hetzner\n\tserver:\n\t\ttype: cx22')
 
       const parser = createConfigParser({ baseDir: tempDir })
       const result = await parser.parse('deploybox.yml')

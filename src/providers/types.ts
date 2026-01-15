@@ -57,7 +57,7 @@ export interface Server {
   readonly ipv6: string | null
   /** Current server status */
   readonly status: ServerStatus
-  /** Server type/size identifier (e.g., 'cx21', 'basic-1c-2gb') */
+  /** Server type/size identifier (e.g., 'cx22', 'basic-1c-2gb') */
   readonly serverType: string
   /** Datacenter/region location identifier */
   readonly location: string
@@ -74,7 +74,7 @@ export interface Server {
 export interface CreateServerConfig {
   /** Server name (must be unique, lowercase alphanumeric with hyphens) */
   readonly name: string
-  /** Server type/size (provider-specific, e.g., 'cx21' for Hetzner) */
+  /** Server type/size (provider-specific, e.g., 'cx22' for Hetzner) */
   readonly serverType: string
   /** Datacenter location (provider-specific, e.g., 'nbg1' for Hetzner) */
   readonly location: string
