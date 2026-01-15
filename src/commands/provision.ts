@@ -76,8 +76,21 @@ function createDeployBoxLabels(appName: string): DeployBoxLabels {
   return {
     deploybox: 'true',
     'deploybox-app': appName,
-    'deploybox-created': new Date().toISOString(),
+    'deploybox-created': formatTimestampForLabel(new Date()),
   }
+}
+
+/**
+ * Format a timestamp for use in Hetzner labels.
+ * Hetzner label values must match [a-zA-Z0-9][a-zA-Z0-9._-]{0,63}.
+ * ISO 8601 timestamps contain colons which are invalid, so we replace them with hyphens.
+ * Output format: 2026-01-15T20-15-24Z (readable ISO-like format without colons)
+ */
+function formatTimestampForLabel(date: Date): string {
+  const iso = date.toISOString()
+  // Remove milliseconds and replace colons with hyphens
+  // 2026-01-15T20:15:24.943Z -> 2026-01-15T20-15-24Z
+  return iso.replace(/:\d{2}\.\d{3}Z$/, 'Z').replace(/:/g, '-')
 }
 
 /**
