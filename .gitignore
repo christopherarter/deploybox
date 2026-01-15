@@ -7,6 +7,8 @@ node_modules/
 # IDE
 .idea/
 .vscode/
+.claude/
+CLAUDE.md
 *.swp
 *.swo
 
