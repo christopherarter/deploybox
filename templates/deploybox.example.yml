@@ -1,6 +1,6 @@
 # DeployBox Configuration
 # Copy this file to your project root as `deploybox.yml`
-# Documentation: https://github.com/deploybox/deploybox
+# Documentation: https://github.com/christopherarter/deploybox
 
 # Cloud provider for server provisioning
 provider: hetzner

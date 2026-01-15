@@ -81,7 +81,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Run DeployBox
-        uses: deploybox/deploybox@v1
+        uses: christopherarter/deploybox@main
         with:
           command: ${{ github.event.inputs.command || 'deploy' }}
           hetzner_token: ${{ secrets.HETZNER_TOKEN }}

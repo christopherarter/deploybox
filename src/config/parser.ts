@@ -58,7 +58,7 @@ function getSuggestionsForError(
       return [
         'Create a deploybox.yml file in your project root',
         'Copy from templates/deploybox.example.yml as a starting point',
-        'See: https://github.com/deploybox/deploybox#configuration',
+        'See: https://github.com/christopherarter/deploybox#configuration',
       ]
     case 'yaml_syntax':
       return [
@@ -70,7 +70,7 @@ function getSuggestionsForError(
       return [
         'Review the error messages above for specific field issues',
         'Check deploybox.example.yml for correct format',
-        'See: https://github.com/deploybox/deploybox#configuration',
+        'See: https://github.com/christopherarter/deploybox#configuration',
       ]
     default:
       return ['Check the error message for details']
@@ -268,7 +268,7 @@ export function assertSecrets(
         'Suggestions:',
         ...suggestions.map((s) => `  - ${s}`),
         '',
-        'See: https://github.com/deploybox/deploybox#secrets',
+        'See: https://github.com/christopherarter/deploybox#secrets',
       ].join('\n')
     )
   }

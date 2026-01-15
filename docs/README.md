@@ -29,7 +29,7 @@ domain: myapp.com
 
 ```yaml
 # .github/workflows/deploy.yml
-- uses: deploybox/deploybox@v1
+- uses: christopherarter/deploybox@main
   with:
     command: provision
     hetzner_token: ${{ secrets.HETZNER_TOKEN }}

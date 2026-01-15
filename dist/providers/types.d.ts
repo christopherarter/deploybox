@@ -74,6 +74,8 @@ export interface SSHKey {
     readonly publicKey: string;
     /** Fingerprint for identification */
     readonly fingerprint: string;
+    /** Labels/tags attached to the key */
+    readonly labels: Record<string, string>;
 }
 /**
  * Configuration for creating/registering an SSH key.
@@ -171,6 +173,15 @@ export interface ListServersOptions {
     readonly limit?: number;
     /** Pagination cursor/offset (provider-specific) */
     readonly cursor?: string;
+}
+/**
+ * Options for listing SSH keys.
+ */
+export interface ListSSHKeysOptions {
+    /** Filter by label key-value pairs */
+    readonly labels?: Record<string, string>;
+    /** Maximum number of results (provider may have its own limits) */
+    readonly limit?: number;
 }
 /**
  * Paginated result for list operations.
@@ -278,11 +289,12 @@ export interface CloudProvider {
      */
     getSSHKeyByName(name: string): Promise<ProviderResult<SSHKey | null>>;
     /**
-     * List all SSH keys.
+     * List SSH keys with optional filtering.
      *
+     * @param options - Filter options (labels, limit)
      * @returns List of SSH keys
      */
-    listSSHKeys(): Promise<ProviderResult<readonly SSHKey[]>>;
+    listSSHKeys(options?: ListSSHKeysOptions): Promise<ProviderResult<readonly SSHKey[]>>;
     /**
      * Delete an SSH key by its ID.
      *

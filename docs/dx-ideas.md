@@ -155,7 +155,7 @@ Same workflow, different CI:
 
 ```yaml
 # .gitea/workflows/deploy.yml
-- uses: deploybox/deploybox@v1
+- uses: christopherarter/deploybox@main
   with:
     command: deploy
 ```

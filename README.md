@@ -66,7 +66,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Provision server
-        uses: deploybox/deploybox@v1
+        uses: christopherarter/deploybox@main
         with:
           command: provision
           hetzner_token: ${{ secrets.HETZNER_TOKEN }}
@@ -94,7 +94,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Deploy to production
-        uses: deploybox/deploybox@v1
+        uses: christopherarter/deploybox@main
         with:
           command: deploy
           server_ip: ${{ vars.SERVER_IP }}
@@ -124,7 +124,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Provision server
-        uses: deploybox/deploybox@v1
+        uses: christopherarter/deploybox@main
         with:
           command: provision
           hetzner_token: ${{ secrets.HETZNER_TOKEN }}
@@ -148,7 +148,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Deploy to production
-        uses: deploybox/deploybox@v1
+        uses: christopherarter/deploybox@main
         with:
           command: deploy
           server_ip: ${{ vars.SERVER_IP }}
@@ -185,7 +185,7 @@ jobs:
 ```yaml
 - name: Deploy
   id: deploy
-  uses: deploybox/deploybox@v1
+  uses: christopherarter/deploybox@main
   with:
     command: deploy
     server_ip: ${{ vars.SERVER_IP }}
