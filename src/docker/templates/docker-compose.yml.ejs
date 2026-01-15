@@ -1,0 +1,234 @@
+# DeployBox Generated Docker Compose
+# Generated for: <%= domain || 'localhost' %>
+# Generated at: <%= new Date().toISOString() %>
+
+services:
+  # ==========================================================================
+  # Application Service (FrankenPHP)
+  # ==========================================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: deploybox-app
+    restart: unless-stopped
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_KEY=${APP_KEY}
+      - APP_URL=<%= appUrl %>
+      - LOG_CHANNEL=stderr
+      - LOG_LEVEL=warning
+      # Database
+      - DB_CONNECTION=<%= dbConnection %>
+      - DB_HOST=database
+      - DB_PORT=<%= dbPort %>
+      - DB_DATABASE=laravel
+      - DB_USERNAME=laravel
+      - DB_PASSWORD=${DB_PASSWORD}
+<% if (cacheEnabled) { -%>
+      # Cache/Queue/Session (Redis-compatible)
+      - REDIS_HOST=cache
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=null
+      - CACHE_STORE=redis
+      - QUEUE_CONNECTION=redis
+      - SESSION_DRIVER=redis
+<% } else { -%>
+      # Cache/Queue/Session (File-based)
+      - CACHE_STORE=file
+      - QUEUE_CONNECTION=database
+      - SESSION_DRIVER=file
+<% } -%>
+    volumes:
+      - app-storage:/app/storage
+    depends_on:
+      database:
+        condition: service_healthy
+<% if (cacheEnabled) { -%>
+      cache:
+        condition: service_started
+<% } -%>
+    networks:
+      - deploybox
+
+  # ==========================================================================
+  # Queue Worker Service
+  # ==========================================================================
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: deploybox-queue
+    restart: unless-stopped
+    command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600 --memory=256
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_KEY=${APP_KEY}
+      - DB_CONNECTION=<%= dbConnection %>
+      - DB_HOST=database
+      - DB_PORT=<%= dbPort %>
+      - DB_DATABASE=laravel
+      - DB_USERNAME=laravel
+      - DB_PASSWORD=${DB_PASSWORD}
+<% if (cacheEnabled) { -%>
+      - REDIS_HOST=cache
+      - REDIS_PORT=6379
+      - QUEUE_CONNECTION=redis
+<% } else { -%>
+      - QUEUE_CONNECTION=database
+<% } -%>
+    volumes:
+      - app-storage:/app/storage
+    depends_on:
+      - app
+    networks:
+      - deploybox
+
+<% if (scheduler) { -%>
+  # ==========================================================================
+  # Scheduler Service (Laravel Cron)
+  # ==========================================================================
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: deploybox-scheduler
+    restart: unless-stopped
+    command: sh -c "while true; do php artisan schedule:run --verbose --no-interaction; sleep 60; done"
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_KEY=${APP_KEY}
+      - DB_CONNECTION=<%= dbConnection %>
+      - DB_HOST=database
+      - DB_PORT=<%= dbPort %>
+      - DB_DATABASE=laravel
+      - DB_USERNAME=laravel
+      - DB_PASSWORD=${DB_PASSWORD}
+<% if (cacheEnabled) { -%>
+      - REDIS_HOST=cache
+      - REDIS_PORT=6379
+<% } -%>
+    volumes:
+      - app-storage:/app/storage
+    depends_on:
+      - app
+    networks:
+      - deploybox
+
+<% } -%>
+  # ==========================================================================
+  # Database Service (<%= database === 'postgres' ? 'PostgreSQL' : 'MySQL' %>)
+  # ==========================================================================
+  database:
+<% if (database === 'postgres') { -%>
+    image: postgres:<%= databaseVersion %>-alpine
+    container_name: deploybox-database
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=laravel
+      - POSTGRES_USER=laravel
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U laravel -d laravel"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+<% } else { -%>
+    image: mysql:<%= databaseVersion %>
+    container_name: deploybox-database
+    restart: unless-stopped
+    environment:
+      - MYSQL_DATABASE=laravel
+      - MYSQL_USER=laravel
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+<% } -%>
+    networks:
+      - deploybox
+
+<% if (cacheEnabled) { -%>
+  # ==========================================================================
+  # Cache Service (<%= cache === 'valkey' ? 'Valkey' : 'Redis' %>)
+  # ==========================================================================
+  cache:
+<% if (cache === 'valkey') { -%>
+    image: valkey/valkey:<%= cacheVersion %>-alpine
+<% } else { -%>
+    image: redis:<%= cacheVersion %>-alpine
+<% } -%>
+    container_name: deploybox-cache
+    restart: unless-stopped
+    volumes:
+      - cache-data:/data
+    healthcheck:
+<% if (cache === 'valkey') { -%>
+      test: ["CMD", "valkey-cli", "ping"]
+<% } else { -%>
+      test: ["CMD", "redis-cli", "ping"]
+<% } -%>
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - deploybox
+
+<% } -%>
+  # ==========================================================================
+  # Reverse Proxy Service (Caddy)
+  # ==========================================================================
+  caddy:
+    image: caddy:2-alpine
+    container_name: deploybox-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    networks:
+      - deploybox
+
+# ==============================================================================
+# Volumes
+# ==============================================================================
+volumes:
+  app-storage:
+    name: deploybox-app-storage
+  db-data:
+    name: deploybox-db-data
+<% if (cacheEnabled) { -%>
+  cache-data:
+    name: deploybox-cache-data
+<% } -%>
+  caddy-data:
+    name: deploybox-caddy-data
+  caddy-config:
+    name: deploybox-caddy-config
+
+# ==============================================================================
+# Networks
+# ==============================================================================
+networks:
+  deploybox:
+    name: deploybox-network
+    driver: bridge

@@ -1,0 +1,98 @@
+# DeployBox Generated Dockerfile
+# Laravel application with PHP <%= phpVersion %> on FrankenPHP
+# Generated at: <%= new Date().toISOString() %>
+
+FROM dunglas/frankenphp:latest-php<%= phpVersion %>
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies required for PHP extensions
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    unzip \
+    libpq-dev \
+    libzip-dev \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    libicu-dev \
+    libxml2-dev \
+    libcurl4-openssl-dev \
+    libonig-dev \
+    libexif-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install PHP extensions required for Laravel
+# Core: ctype, curl, dom, fileinfo, filter, hash, mbstring, openssl, pcre, pdo, session, tokenizer, xml
+# Database: pdo_pgsql, pdo_mysql, pgsql, mysqli
+# Cache: redis (for Valkey/Redis)
+# Performance: opcache (with JIT)
+# Packages: bcmath, gd, intl, zip, pcntl, sockets, exif
+RUN install-php-extensions \
+<% phpExtensions.forEach((ext, index) => { -%>
+    <%= ext %><%= index < phpExtensions.length - 1 ? ' \\' : '' %>
+<% }); %>
+
+# Configure PHP for production
+RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+# Configure OPcache for production with JIT
+RUN { \
+    echo "opcache.enable=1"; \
+    echo "opcache.memory_consumption=256"; \
+    echo "opcache.interned_strings_buffer=16"; \
+    echo "opcache.max_accelerated_files=20000"; \
+    echo "opcache.validate_timestamps=0"; \
+    echo "opcache.save_comments=1"; \
+    echo "opcache.jit_buffer_size=256M"; \
+    echo "opcache.jit=1255"; \
+} > "$PHP_INI_DIR/conf.d/opcache.ini"
+
+# Configure PHP settings for Laravel
+RUN { \
+    echo "memory_limit=512M"; \
+    echo "upload_max_filesize=64M"; \
+    echo "post_max_size=64M"; \
+    echo "max_execution_time=300"; \
+    echo "max_input_vars=5000"; \
+} > "$PHP_INI_DIR/conf.d/laravel.ini"
+
+# Install Composer from official image
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Copy application code
+COPY . .
+
+# Install dependencies (production only, optimized autoloader)
+RUN composer install \
+    --no-dev \
+    --optimize-autoloader \
+    --no-interaction \
+    --prefer-dist \
+    --no-scripts
+
+# Run post-install scripts
+RUN composer run-script post-autoload-dump --no-interaction || true
+
+# Set proper permissions for Laravel
+RUN chown -R www-data:www-data /app \
+    && chmod -R 755 /app/storage \
+    && chmod -R 755 /app/bootstrap/cache
+
+<% if (optimize) { -%>
+# Laravel optimization (cache config, routes, views)
+RUN php artisan config:cache || true \
+    && php artisan route:cache || true \
+    && php artisan view:cache || true
+<% } -%>
+
+# Expose FrankenPHP port
+EXPOSE 8000
+
+# Health check endpoint (Laravel /up route)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:8000/up || exit 1
+
+# Start FrankenPHP server
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]

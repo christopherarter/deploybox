@@ -1,0 +1,56 @@
+name: 'DeployBox'
+description: 'Free, open-source deployment tool for Laravel applications. Deploy to any VPS with sensible defaults.'
+author: 'DeployBox'
+
+branding:
+  icon: 'upload-cloud'
+  color: 'orange'
+
+inputs:
+  command:
+    description: 'Command to run: provision or deploy'
+    required: true
+    default: 'deploy'
+
+  hetzner_token:
+    description: 'Hetzner Cloud API token (required for provisioning)'
+    required: false
+
+  ssh_private_key:
+    description: 'SSH private key for server access'
+    required: false
+
+  server_ip:
+    description: 'Target server IP address (required for deploy)'
+    required: false
+
+  config_path:
+    description: 'Path to deploybox.yml config file'
+    required: false
+    default: 'deploybox.yml'
+
+  app_key:
+    description: 'Laravel APP_KEY'
+    required: false
+
+  db_password:
+    description: 'Database password (auto-generated if not provided)'
+    required: false
+
+  env_vars:
+    description: 'Additional environment variables (JSON format)'
+    required: false
+
+outputs:
+  server_ip:
+    description: 'IP address of the provisioned/deployed server'
+
+  server_id:
+    description: 'Hetzner server ID (for reference)'
+
+  deploy_url:
+    description: 'URL where the application is deployed'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'

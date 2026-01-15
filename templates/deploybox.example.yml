@@ -1,0 +1,70 @@
+# DeployBox Configuration
+# Copy this file to your project root as `deploybox.yml`
+# Documentation: https://github.com/deploybox/deploybox
+
+# Cloud provider for server provisioning
+provider: hetzner
+
+# Server configuration (used during provisioning)
+server:
+  # Hetzner server type - see https://www.hetzner.com/cloud
+  # ARM (cost-effective): cax11, cax21, cax31, cax41
+  # Shared x86: cpx11, cpx21, cpx31, cpx41, cpx51
+  # Dedicated: ccx13, ccx23, ccx33, ccx43, ccx53
+  type: cax11
+
+  # Datacenter location
+  # Options: nbg1 (Nuremberg), fsn1 (Falkenstein), hel1 (Helsinki),
+  #          ash (Ashburn), hil (Hillsboro)
+  location: nbg1
+
+  # Server image - Hetzner app image with Docker pre-installed
+  image: docker-ce
+
+  # Optional: Custom server name (default: deploybox-{timestamp})
+  # name: my-laravel-app
+
+# Application stack configuration
+stack:
+  # PHP version (default: 8.5)
+  php: "8.5"
+
+  # Database engine: postgres or mysql
+  database: postgres
+
+  # Optional: Specific database version
+  # database_version: "16"
+
+  # Cache/queue driver: valkey, redis, or none
+  # Valkey is a fully open-source Redis-compatible server
+  cache: valkey
+
+  # Optional: Specific cache version
+  # cache_version: "8"
+
+# Your application domain (optional but recommended)
+# SSL certificate will be automatically provisioned via Let's Encrypt
+domain: myapp.example.com
+
+# SSL configuration: letsencrypt or none
+ssl: letsencrypt
+
+# Deployment configuration
+deploy:
+  # Branch to deploy from
+  branch: main
+
+  # Run database migrations on deploy
+  migrations: true
+
+  # Restart queue workers after deploy
+  queue_restart: true
+
+  # Enable Laravel scheduler
+  scheduler: true
+
+  # Run database seeder (typically false for production)
+  seed: false
+
+  # Cache config, routes, and views
+  optimize: true
